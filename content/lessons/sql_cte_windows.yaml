@@ -1,0 +1,235 @@
+id: sql_cte_windows
+title: "CTE и оконные функции"
+topic: advanced
+summary: |
+  Этот урок разбирает два важных инструмента: CTE (`WITH`) и оконные функции.
+  Они помогают писать более понятные и сильные запросы.
+
+body: |
+  Когда запрос становится сложным, полезно разбить его на этапы.
+  Для этого часто применяют CTE — Common Table Expression, то есть временный именованный результат.
+
+  Оконные функции решают другую задачу:
+  они позволяют выполнить расчёт по набору строк, но не терять сами строки.
+  Это ключевое отличие от GROUP BY.
+
+learning_goals:
+  - Понять, зачем нужен WITH.
+  - Понять, чем оконные функции отличаются от GROUP BY.
+  - Научиться читать OVER, PARTITION BY и ORDER BY внутри окна.
+
+schema_sql: |
+  CREATE TABLE employees (
+      id INTEGER,
+      name TEXT,
+      salary INTEGER,
+      department_id INTEGER
+  );
+
+  CREATE TABLE departments (
+      id INTEGER,
+      title TEXT
+  );
+
+seed_sql: |
+  INSERT INTO employees VALUES
+    (1, 'Анна', 120000, 10),
+    (2, 'Иван', 95000, 20),
+    (3, 'Олег', 110000, 10),
+    (4, 'Мария', 130000, 30),
+    (5, 'Павел', 87000, 20),
+    (6, 'Елена', 91000, 20);
+
+  INSERT INTO departments VALUES
+    (10, 'Аналитика'),
+    (20, 'Разработка'),
+    (30, 'HR');
+
+sections:
+  - title: CTE (WITH)
+    theory: |
+      CTE позволяет сначала вычислить промежуточный результат и дать ему имя, а затем использовать его в основном запросе.
+      Это особенно удобно, когда задача логически состоит из двух шагов.
+
+      CTE делает SQL более читаемым:
+      сначала ты описываешь промежуточную логику,
+      потом работаешь с ней как с обычной таблицей.
+    syntax: |
+      WITH temp_table AS (
+          SELECT ...
+          FROM ...
+      )
+      SELECT ...
+      FROM temp_table;
+    important_points:
+      - CTE помогает разбивать сложный запрос на этапы.
+      - Имя CTE должно быть осмысленным.
+      - CTE не равен постоянной таблице: это часть одного запроса.
+    examples:
+      - title: Средняя зарплата по отделам через CTE
+        sql: |
+          WITH dept_stats AS (
+              SELECT
+                  department_id,
+                  AVG(salary) AS avg_salary
+              FROM employees
+              GROUP BY department_id
+          )
+          SELECT *
+          FROM dept_stats
+          ORDER BY department_id;
+        explanation: |
+          Сначала создаём промежуточный результат со средней зарплатой по отделам, затем просто читаем его.
+        expected_result_note: |
+          В результате должен быть аккуратный набор строк по отделам со средней зарплатой.
+        key_points:
+          - Логика разбита на два этапа.
+          - Это часто удобнее, чем писать всё одним большим запросом.
+    pitfalls:
+      - Использовать WITH без реального упрощения запроса.
+      - Давать CTE слишком абстрактные имена.
+
+  - title: Оконные функции
+    theory: |
+      Оконная функция делает расчёт по набору строк, но при этом сохраняет каждую исходную строку в результате.
+      Это главное отличие от GROUP BY.
+
+      Чаще всего встречаются:
+      - `ROW_NUMBER()`
+      - `RANK()`
+      - `SUM(...) OVER (...)`
+      - `AVG(...) OVER (...)`
+
+      Внутри `OVER(...)` можно задавать:
+      - `PARTITION BY` — разбивку на группы;
+      - `ORDER BY` — порядок внутри этих групп.
+    syntax: |
+      SELECT
+          name,
+          department_id,
+          salary,
+          ROW_NUMBER() OVER (
+              PARTITION BY department_id
+              ORDER BY salary DESC
+          ) AS rn
+      FROM employees;
+    important_points:
+      - GROUP BY сворачивает строки, а оконная функция сохраняет их.
+      - PARTITION BY делит строки на группы внутри окна.
+      - ORDER BY внутри OVER влияет на расчёт функции.
+    examples:
+      - title: Нумерация сотрудников внутри отдела
+        sql: |
+          SELECT
+              name,
+              department_id,
+              salary,
+              ROW_NUMBER() OVER (
+                  PARTITION BY department_id
+                  ORDER BY salary DESC
+              ) AS rn
+          FROM employees
+          ORDER BY department_id, rn;
+        explanation: |
+          Каждому сотруднику присваивается номер внутри своего отдела, начиная с самой высокой зарплаты.
+        expected_result_note: |
+          Внутри каждого department_id нумерация должна начинаться заново.
+        key_points:
+          - PARTITION BY делит сотрудников по отделам.
+          - ORDER BY salary DESC задаёт порядок внутри отдела.
+      - title: Накопительная сумма зарплат
+        sql: |
+          SELECT
+              id,
+              name,
+              salary,
+              SUM(salary) OVER (
+                  ORDER BY id
+              ) AS running_salary
+          FROM employees
+          ORDER BY id;
+        explanation: |
+          Для каждой строки считается накопительный итог зарплат по порядку id.
+        expected_result_note: |
+          В каждом следующем ряду running_salary должен расти.
+        key_points:
+          - Это пример окна без PARTITION BY.
+          - Порядок внутри OVER напрямую влияет на результат.
+    pitfalls:
+      - Использовать GROUP BY вместо оконной функции и терять строки.
+      - Забывать PARTITION BY там, где расчёт нужен отдельно по группам.
+      - Забывать ORDER BY внутри OVER для ранжирования и накопительных расчётов.
+    checklist:
+      - Я понимаю, теряю ли я строки или сохраняю их.
+      - Я проверил, нужен ли PARTITION BY.
+      - Я проверил, нужен ли ORDER BY внутри окна.
+
+quick_reference:
+  - WITH — именованный промежуточный результат.
+  - OVER(...) — признак оконной функции.
+  - PARTITION BY — деление на окна-группы.
+  - ORDER BY внутри OVER — порядок внутри окна.
+  - ROW_NUMBER() — порядковый номер внутри окна.
+
+common_mistakes:
+  - Путать CTE с обычной постоянной таблицей.
+  - Писать слишком сложный запрос без разбиения на этапы.
+  - Подменять оконную функцию GROUP BY.
+  - Забывать PARTITION BY или ORDER BY внутри OVER.
+
+interview_notes:
+  - Объясни, чем CTE улучшает читаемость запроса.
+  - Объясни разницу между GROUP BY и оконной функцией.
+  - Объясни смысл PARTITION BY и ORDER BY внутри OVER.
+
+quiz:
+  - prompt: "Для чего нужен CTE"
+    options:
+      - "Чтобы разбить сложный запрос на этапы через WITH"
+      - "Чтобы навсегда сохранить таблицу"
+      - "Чтобы заменить ORDER BY"
+      - "Чтобы удалить дубликаты"
+    correct_answers: [0]
+    explanation: "CTE — это именованный промежуточный результат внутри одного запроса."
+    points: 1
+
+  - prompt: "Чем оконная функция отличается от GROUP BY"
+    options:
+      - "Оконная функция сохраняет исходные строки"
+      - "Оконная функция всегда удаляет строки"
+      - "GROUP BY всегда быстрее"
+      - "Разницы нет"
+    correct_answers: [0]
+    explanation: "GROUP BY сворачивает строки в группы, а оконные функции обычно сохраняют строки."
+    points: 1
+
+  - prompt: "За что отвечает PARTITION BY в OVER(...)"
+    options:
+      - "За разбиение строк на окна-группы"
+      - "За создание таблицы"
+      - "За удаление NULL"
+      - "За ограничение результата"
+    correct_answers: [0]
+    explanation: "PARTITION BY делит данные на отдельные окна."
+    points: 1
+
+  - prompt: "Когда особенно нужен ORDER BY внутри OVER(...)"
+    options:
+      - "Для ранжирования и накопительных расчётов"
+      - "Только для CREATE TABLE"
+      - "Только для удаления дубликатов"
+      - "Никогда не нужен"
+    correct_answers: [0]
+    explanation: "Порядок внутри окна очень важен для ROW_NUMBER, RANK, running total и похожих задач."
+    points: 1
+
+  - prompt: "Выбери верные утверждения"
+    options:
+      - "WITH делает запрос более читаемым"
+      - "ROW_NUMBER относится к оконным функциям"
+      - "GROUP BY и оконные функции всегда делают одно и то же"
+      - "Без PARTITION BY окно может считаться по всей таблице"
+    correct_answers: [0, 1, 3]
+    explanation: "GROUP BY и оконные функции решают разные задачи."
+    multiple: true
+    points: 2

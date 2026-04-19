@@ -1,0 +1,14 @@
+id: group_by
+title: GROUP BY и HAVING
+topic: group_by
+body: |
+  GROUP BY объединяет строки в группы. После этого можно применять COUNT, AVG, SUM и другие агрегаты.
+  HAVING фильтрует уже готовые группы.
+examples:
+  - title: Средняя зарплата по отделам
+    sql: |
+      SELECT department_id, AVG(salary) AS avg_salary
+      FROM employees
+      GROUP BY department_id;
+    explanation: |
+      Для каждого department_id получится одна строка.

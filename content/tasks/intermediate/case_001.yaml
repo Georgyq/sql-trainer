@@ -1,0 +1,40 @@
+id: case_001
+title: Пометить уровень зарплаты
+difficulty: intermediate
+topic: select
+description: |
+  Выведите name и salary_level. Если salary >= 110000, то salary_level = 'high', иначе 'normal'.
+
+schema_sql: |
+  CREATE TABLE employees (
+      id INTEGER,
+      name TEXT,
+      salary INTEGER
+  );
+
+seed_sql: |
+  INSERT INTO employees VALUES
+    (1, 'Анна', 120000),
+    (2, 'Иван', 90000),
+    (3, 'Олег', 110000),
+    (4, 'Мария', 100000);
+
+solution_sql: |
+  SELECT
+      name,
+      CASE
+          WHEN salary >= 110000 THEN 'high'
+          ELSE 'normal'
+      END AS salary_level
+  FROM employees
+  ORDER BY name;
+
+check:
+  ordered: true
+
+hints:
+  - Используй CASE WHEN.
+  - Не забудь алиас salary_level.
+
+explanation: |
+  CASE позволяет создавать вычисляемые категории прямо в SELECT.

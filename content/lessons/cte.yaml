@@ -1,0 +1,17 @@
+id: cte
+title: CTE через WITH
+topic: cte
+body: |
+  CTE делает длинные запросы читаемее. Сначала описываешь промежуточный набор данных, потом работаешь с ним как с таблицей.
+examples:
+  - title: Простой CTE
+    sql: |
+      WITH stats AS (
+          SELECT department_id, AVG(salary) AS avg_salary
+          FROM employees
+          GROUP BY department_id
+      )
+      SELECT *
+      FROM stats;
+    explanation: |
+      Такой подход особенно удобен, когда логика делится на этапы.

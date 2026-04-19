@@ -1,0 +1,224 @@
+id: sql_joins_exists
+title: "JOIN, LEFT JOIN и EXISTS"
+topic: joins
+summary: |
+  Этот урок нужен для понимания связей между таблицами.
+  Здесь разбираются INNER JOIN, LEFT JOIN и EXISTS.
+
+body: |
+  В реальных базах данные редко лежат в одной таблице.
+  Обычно информация разделена: например, сотрудники лежат в одной таблице, а отделы — в другой.
+  Чтобы собрать данные вместе, используются соединения.
+
+  JOIN — одна из самых важных тем в SQL, потому что именно здесь чаще всего появляются дубликаты, пропуски строк и логические ошибки.
+
+learning_goals:
+  - Понять, зачем нужны JOIN.
+  - Научиться различать INNER JOIN и LEFT JOIN.
+  - Понять, когда лучше использовать EXISTS.
+
+schema_sql: |
+  CREATE TABLE employees (
+      id INTEGER,
+      name TEXT,
+      department_id INTEGER
+  );
+
+  CREATE TABLE departments (
+      id INTEGER,
+      title TEXT
+  );
+
+  CREATE TABLE projects (
+      id INTEGER,
+      employee_id INTEGER,
+      project_name TEXT
+  );
+
+seed_sql: |
+  INSERT INTO employees VALUES
+    (1, 'Анна', 10),
+    (2, 'Иван', 20),
+    (3, 'Олег', 10),
+    (4, 'Мария', 30);
+
+  INSERT INTO departments VALUES
+    (10, 'Аналитика'),
+    (20, 'Разработка'),
+    (30, 'HR'),
+    (40, 'Продажи');
+
+  INSERT INTO projects VALUES
+    (1, 1, 'Forecast'),
+    (2, 1, 'Dashboard'),
+    (3, 2, 'Backend'),
+    (4, 4, 'Hiring');
+
+sections:
+  - title: INNER JOIN
+    theory: |
+      `INNER JOIN` оставляет только те строки, для которых связь между таблицами нашлась.
+      Это значит: если сотрудник связан с отделом, он попадёт в результат; если нет — строка не попадёт.
+
+      JOIN почти всегда строится по ключам:
+      - в одной таблице есть `id`,
+      - в другой — внешний ключ вроде `department_id`.
+    syntax: |
+      SELECT e.name, d.title
+      FROM employees e
+      JOIN departments d ON e.department_id = d.id;
+    important_points:
+      - Главное место в JOIN — это условие ON.
+      - Неправильный ON почти всегда даёт неверный результат.
+    examples:
+      - title: Имя сотрудника и его отдел
+        sql: |
+          SELECT e.name, d.title
+          FROM employees e
+          JOIN departments d ON e.department_id = d.id
+          ORDER BY e.name;
+        explanation: |
+          Запрос соединяет сотрудников с их отделами по department_id = id.
+        expected_result_note: |
+          В результате у каждого сотрудника должен появиться его отдел.
+        key_points:
+          - Берём имя из employees.
+          - Берём название отдела из departments.
+          - Связь идёт через ON.
+    pitfalls:
+      - Соединять таблицы по неправильным полям.
+      - Забывать ON.
+      - Добавлять DISTINCT вместо исправления неверного JOIN.
+
+  - title: LEFT JOIN
+    theory: |
+      `LEFT JOIN` сохраняет все строки из левой таблицы, даже если справа совпадение не найдено.
+      Это особенно полезно, когда нужно показать “всех сотрудников”, даже если у кого-то нет связанной записи в другой таблице.
+    syntax: |
+      SELECT e.name, d.title
+      FROM employees e
+      LEFT JOIN departments d ON e.department_id = d.id;
+    important_points:
+      - LEFT JOIN сохраняет строки из левой таблицы.
+      - Если совпадения нет, поля правой таблицы будут NULL.
+    examples:
+      - title: Все отделы и связанные сотрудники
+        sql: |
+          SELECT d.title, e.name
+          FROM departments d
+          LEFT JOIN employees e ON d.id = e.department_id
+          ORDER BY d.title, e.name;
+        explanation: |
+          Все отделы попадут в результат, даже если в каком-то отделе нет сотрудников.
+        expected_result_note: |
+          Отдел Продажи тоже должен появиться, даже если сотрудника там нет.
+        key_points:
+          - LEFT JOIN нужен, когда важно не потерять строки левой таблицы.
+    pitfalls:
+      - Использовать INNER JOIN там, где нужно сохранить все строки левой таблицы.
+      - Не понимать, почему появляются NULL.
+
+  - title: EXISTS
+    theory: |
+      `EXISTS` полезен, когда нужно не вытаскивать данные из связанной таблицы, а лишь проверить факт существования строки.
+      Это логическая проверка “есть ли хотя бы одна подходящая запись”.
+    syntax: |
+      SELECT d.title
+      FROM departments d
+      WHERE EXISTS (
+          SELECT 1
+          FROM employees e
+          WHERE e.department_id = d.id
+      );
+    important_points:
+      - EXISTS хорошо подходит для проверок наличия.
+      - Он часто логически чище, чем JOIN, если не нужны поля из дочерней таблицы.
+    examples:
+      - title: Отделы, где есть хотя бы один сотрудник
+        sql: |
+          SELECT d.title
+          FROM departments d
+          WHERE EXISTS (
+              SELECT 1
+              FROM employees e
+              WHERE e.department_id = d.id
+          )
+          ORDER BY d.title;
+        explanation: |
+          Мы не соединяем все строки, а просто проверяем, существует ли хотя бы один сотрудник в отделе.
+        expected_result_note: |
+          В результате будут только те отделы, где реально есть сотрудники.
+        key_points:
+          - EXISTS возвращает истину или ложь для каждой строки внешнего запроса.
+          - SELECT 1 внутри EXISTS — обычная практика.
+    pitfalls:
+      - Использовать JOIN там, где нужна только проверка существования.
+      - Путать EXISTS с обычным подзапросом на значения.
+
+quick_reference:
+  - INNER JOIN — только совпавшие строки.
+  - LEFT JOIN — все строки слева плюс совпадения справа.
+  - EXISTS — проверка наличия связанных строк.
+
+common_mistakes:
+  - Неверное условие ON.
+  - Потеря строк из-за INNER JOIN вместо LEFT JOIN.
+  - Лишний DISTINCT как маскировка неправильного JOIN.
+  - Использование JOIN вместо EXISTS, когда нужны не данные, а факт наличия.
+
+interview_notes:
+  - Объясни разницу между INNER JOIN и LEFT JOIN.
+  - Объясни, почему неправильный ON даёт дубликаты.
+  - Объясни, когда EXISTS лучше JOIN.
+
+quiz:
+  - prompt: "Что делает INNER JOIN"
+    options:
+      - "Оставляет только совпавшие строки"
+      - "Оставляет все строки левой таблицы без исключений"
+      - "Создаёт новую таблицу"
+      - "Удаляет дубликаты"
+    correct_answers: [0]
+    explanation: "INNER JOIN показывает только те строки, где связь нашлась."
+    points: 1
+
+  - prompt: "Когда нужен LEFT JOIN"
+    options:
+      - "Когда нужно сохранить все строки левой таблицы"
+      - "Когда нужно отсортировать данные"
+      - "Когда нужен только подсчёт строк"
+      - "Когда нужно заменить WHERE"
+    correct_answers: [0]
+    explanation: "LEFT JOIN не теряет строки из левой таблицы."
+    points: 1
+
+  - prompt: "Почему неправильный ON опасен"
+    options:
+      - "Может дать лишние строки или пропуски"
+      - "Всегда делает запрос короче"
+      - "Автоматически исправляется базой"
+      - "Влияет только на названия столбцов"
+    correct_answers: [0]
+    explanation: "Главные проблемы JOIN обычно именно в неверном условии связи."
+    points: 1
+
+  - prompt: "Когда EXISTS логически уместнее JOIN"
+    options:
+      - "Когда нужно только проверить наличие связанных строк"
+      - "Когда нужно вывести много столбцов из обеих таблиц"
+      - "Когда нужно создать индекс"
+      - "Когда нужно сделать GROUP BY"
+    correct_answers: [0]
+    explanation: "EXISTS хорошо подходит для проверки факта существования."
+    points: 1
+
+  - prompt: "Выбери верные утверждения"
+    options:
+      - "INNER JOIN обычно строится по ключам"
+      - "LEFT JOIN может вернуть NULL в полях правой таблицы"
+      - "DISTINCT иногда маскирует ошибку JOIN"
+      - "EXISTS всегда заменяет любой JOIN"
+    correct_answers: [0, 1, 2]
+    explanation: "EXISTS полезен не всегда, а только в определённых логических сценариях."
+    multiple: true
+    points: 2

@@ -1,0 +1,28 @@
+id: lesson_joins
+title: JOIN и соединение таблиц
+topic: joins
+body: |
+  `JOIN` нужен, когда данные лежат в нескольких таблицах и их нужно объединить.
+
+  Чаще всего используется `INNER JOIN`:
+
+  ```sql
+  SELECT e.name, d.title
+  FROM employees e
+  JOIN departments d ON e.department_id = d.id;
+  ```
+
+  На что обращать внимание:
+
+  - верно ли выбрано условие `ON`;
+  - не появляются ли дубликаты строк;
+  - нужен ли `LEFT JOIN` вместо `INNER JOIN`.
+
+examples:
+  - title: INNER JOIN по внешнему ключу
+    sql: |
+      SELECT e.name, d.title
+      FROM employees e
+      JOIN departments d ON e.department_id = d.id;
+    explanation: |
+      Каждому сотруднику сопоставляется название отдела по department_id.

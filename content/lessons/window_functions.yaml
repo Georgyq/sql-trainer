@@ -1,0 +1,16 @@
+id: window_functions
+title: Оконные функции
+topic: window_functions
+body: |
+  Оконные функции считают значения по группе строк, но не схлопывают результат в одну строку.
+  Поэтому они полезны для рангов, накопительных итогов и сравнений со средней по группе.
+examples:
+  - title: ROW_NUMBER по отделу
+    sql: |
+      SELECT
+          name,
+          department_id,
+          ROW_NUMBER() OVER (PARTITION BY department_id ORDER BY salary DESC) AS rn
+      FROM employees;
+    explanation: |
+      Для каждого отдела нумерация начинается заново.

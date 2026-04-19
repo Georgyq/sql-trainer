@@ -1,0 +1,45 @@
+id: window_rank_001
+title: Ранг сотрудников внутри отдела
+difficulty: advanced
+topic: window_functions
+description: |
+  Для каждого сотрудника выведите name, department_id, salary и rank_in_department.
+  Ранг считается по salary по убыванию внутри department_id. Если зарплаты равны, сортируйте по name.
+
+schema_sql: |
+  CREATE TABLE employees (
+      id INTEGER,
+      name TEXT,
+      salary INTEGER,
+      department_id INTEGER
+  );
+
+seed_sql: |
+  INSERT INTO employees VALUES
+    (1, 'Анна', 120000, 10),
+    (2, 'Иван', 90000, 20),
+    (3, 'Олег', 110000, 10),
+    (4, 'Мария', 100000, 20),
+    (5, 'Павел', 95000, 20);
+
+solution_sql: |
+  SELECT
+      name,
+      department_id,
+      salary,
+      ROW_NUMBER() OVER (
+          PARTITION BY department_id
+          ORDER BY salary DESC, name ASC
+      ) AS rank_in_department
+  FROM employees
+  ORDER BY department_id, rank_in_department;
+
+check:
+  ordered: true
+
+hints:
+  - Нужен ROW_NUMBER() OVER (...).
+  - Внутри OVER используй PARTITION BY department_id.
+
+explanation: |
+  Оконные функции позволяют считать показатели по группам, не схлопывая строки в одну запись.

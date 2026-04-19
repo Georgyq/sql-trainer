@@ -1,0 +1,64 @@
+id: group_by_001
+title: Средняя зарплата по отделам
+difficulty: intermediate
+topic: group_by
+description: |
+  Для каждого отдела выведите его название и среднюю зарплату сотрудников.
+
+schema_sql: |
+  CREATE TABLE employees (
+      id INTEGER,
+      name TEXT,
+      salary INTEGER,
+      department_id INTEGER
+  );
+
+  CREATE TABLE departments (
+      id INTEGER,
+      title TEXT
+  );
+
+seed_sql: |
+  INSERT INTO employees VALUES
+    (1, 'Анна', 120000, 10),
+    (2, 'Иван', 90000, 20),
+    (3, 'Олег', 110000, 10),
+    (4, 'Мария', 100000, 20);
+
+  INSERT INTO departments VALUES
+    (10, 'Аналитика'),
+    (20, 'Разработка');
+
+solution_sql: |
+  SELECT d.title, AVG(e.salary) AS avg_salary
+  FROM employees e
+  JOIN departments d ON e.department_id = d.id
+  GROUP BY d.title
+  ORDER BY d.title;
+
+check:
+  ordered: true
+
+hints:
+  - Используй AVG для средней зарплаты.
+  - Не забудь GROUP BY по названию отдела.
+
+explanation: |
+  Здесь важно сначала соединить таблицы, а затем сгруппировать строки по отделам.
+
+test_cases:
+  - name: Три отдела и разное число сотрудников
+    seed_sql: |
+      INSERT INTO employees VALUES
+        (1, 'Анна', 120000, 10),
+        (2, 'Иван', 90000, 20),
+        (3, 'Олег', 110000, 10),
+        (4, 'Мария', 100000, 20),
+        (5, 'Павел', 80000, 30),
+        (6, 'Елена', 70000, 30),
+        (7, 'Никита', 95000, 20);
+
+      INSERT INTO departments VALUES
+        (10, 'Аналитика'),
+        (20, 'Разработка'),
+        (30, 'Тестирование');

@@ -1,0 +1,241 @@
+id: sql_aggregations
+title: "Агрегатные функции, GROUP BY и HAVING"
+topic: aggregations
+summary: |
+  Этот урок разбирает COUNT, SUM, AVG, MIN, MAX, а также группировку и фильтрацию групп.
+  Это одна из самых важных тем в SQL.
+
+body: |
+  Агрегатные функции работают не с отдельной строкой, а с набором строк.
+  Например:
+  - `COUNT` считает количество;
+  - `SUM` суммирует значения;
+  - `AVG` считает среднее;
+  - `MIN` и `MAX` ищут минимум и максимум.
+
+  Когда нужно посчитать что-то по группам, используется `GROUP BY`.
+  Когда после группировки нужно отфильтровать группы, используется `HAVING`.
+
+learning_goals:
+  - Понять разницу между обычными столбцами и агрегатами.
+  - Освоить GROUP BY.
+  - Научиться отличать WHERE от HAVING.
+
+schema_sql: |
+  CREATE TABLE employees (
+      id INTEGER,
+      name TEXT,
+      salary INTEGER,
+      department_id INTEGER
+  );
+
+  CREATE TABLE departments (
+      id INTEGER,
+      title TEXT
+  );
+
+seed_sql: |
+  INSERT INTO employees VALUES
+    (1, 'Анна', 120000, 10),
+    (2, 'Иван', 95000, 20),
+    (3, 'Олег', 110000, 10),
+    (4, 'Мария', 130000, 30),
+    (5, 'Павел', 87000, 20),
+    (6, 'Елена', 91000, 20);
+
+  INSERT INTO departments VALUES
+    (10, 'Аналитика'),
+    (20, 'Разработка'),
+    (30, 'HR');
+
+sections:
+  - title: Агрегатные функции
+    theory: |
+      Агрегатные функции сворачивают несколько строк в одно итоговое значение.
+      Например, можно посчитать среднюю зарплату по всем сотрудникам или количество сотрудников в таблице.
+
+      Это уже не работа с одной строкой, а работа со всем набором данных.
+    syntax: |
+      SELECT AVG(salary) AS avg_salary
+      FROM employees;
+    important_points:
+      - COUNT считает строки.
+      - SUM и AVG работают с числовыми столбцами.
+      - MIN и MAX находят крайние значения.
+    examples:
+      - title: Средняя зарплата по всей таблице
+        sql: |
+          SELECT AVG(salary) AS avg_salary
+          FROM employees;
+        explanation: |
+          Запрос считает одно итоговое значение по всем строкам таблицы employees.
+        expected_result_note: |
+          В результате будет одна строка и один столбец avg_salary.
+        key_points:
+          - AVG возвращает один итог для всего набора строк.
+      - title: Количество сотрудников
+        sql: |
+          SELECT COUNT(*) AS total_employees
+          FROM employees;
+        explanation: |
+          COUNT(*) считает число строк в таблице.
+        expected_result_note: |
+          В результате будет одна строка с количеством сотрудников.
+        key_points:
+          - COUNT(*) не требует указания конкретного столбца.
+    pitfalls:
+      - Думать, что агрегат возвращает значение для каждой строки.
+      - Путать COUNT(*) и COUNT(column).
+
+  - title: GROUP BY
+    theory: |
+      `GROUP BY` нужен, когда агрегатные функции нужно считать не по всей таблице, а отдельно по группам.
+      Например, не просто среднюю зарплату по всем сотрудникам, а среднюю зарплату по каждому отделу.
+
+      После GROUP BY каждая группа становится одной строкой результата.
+    syntax: |
+      SELECT department_id, AVG(salary) AS avg_salary
+      FROM employees
+      GROUP BY department_id;
+    important_points:
+      - В SELECT рядом с агрегатами можно выводить поля группировки.
+      - Если поле не агрегировано, оно обычно должно участвовать в GROUP BY.
+    examples:
+      - title: Средняя зарплата по отделам
+        sql: |
+          SELECT department_id, AVG(salary) AS avg_salary
+          FROM employees
+          GROUP BY department_id
+          ORDER BY department_id;
+        explanation: |
+          Теперь AVG считается не по всей таблице, а отдельно для каждой группы department_id.
+        expected_result_note: |
+          Должно получиться по одной строке на каждый отдел.
+        key_points:
+          - GROUP BY меняет уровень результата: теперь это не строки сотрудников, а строки групп.
+      - title: Количество сотрудников в каждом отделе
+        sql: |
+          SELECT department_id, COUNT(*) AS total_employees
+          FROM employees
+          GROUP BY department_id
+          ORDER BY department_id;
+        explanation: |
+          Сначала строки делятся на группы по department_id, затем для каждой группы считается COUNT.
+        expected_result_note: |
+          В результате будут группы отделов с количеством сотрудников.
+        key_points:
+          - COUNT после GROUP BY работает по каждой группе отдельно.
+    pitfalls:
+      - Выводить в SELECT лишние поля, которые не входят в GROUP BY.
+      - Забывать, что после GROUP BY результат уже описывает группы, а не отдельные записи.
+    checklist:
+      - Я понимаю, по какому признаку формируются группы.
+      - Я вывожу только поля группировки и агрегаты.
+
+  - title: HAVING
+    theory: |
+      `HAVING` нужен для фильтрации уже готовых групп.
+      Это главное отличие от `WHERE`.
+
+      Логика такая:
+      - `WHERE` фильтрует строки до группировки;
+      - `HAVING` фильтрует группы после группировки.
+
+      Если условие использует `COUNT`, `SUM`, `AVG` и другие агрегаты после GROUP BY, чаще всего нужен именно HAVING.
+    syntax: |
+      SELECT department_id, COUNT(*) AS total_employees
+      FROM employees
+      GROUP BY department_id
+      HAVING COUNT(*) >= 2;
+    important_points:
+      - HAVING применяется после GROUP BY.
+      - Условия по агрегатам обычно пишут именно в HAVING.
+    examples:
+      - title: Отделы, где минимум два сотрудника
+        sql: |
+          SELECT department_id, COUNT(*) AS total_employees
+          FROM employees
+          GROUP BY department_id
+          HAVING COUNT(*) >= 2
+          ORDER BY department_id;
+        explanation: |
+          Сначала создаются группы по отделам, потом HAVING оставляет только те, где сотрудников не меньше двух.
+        expected_result_note: |
+          В результате останутся только отделы, удовлетворяющие условию по COUNT.
+        key_points:
+          - HAVING работает уже с итогами группировки.
+    pitfalls:
+      - Писать COUNT(...) в WHERE.
+      - Путать строки и группы.
+    checklist:
+      - Я не использую WHERE вместо HAVING для агрегатов.
+      - Я сначала сформировал группы, а потом фильтрую их.
+
+quick_reference:
+  - COUNT(*) — количество строк.
+  - SUM(column) — сумма значений.
+  - AVG(column) — среднее значение.
+  - GROUP BY — группировка строк.
+  - HAVING — фильтрация групп.
+
+common_mistakes:
+  - Использовать агрегаты без понимания, по чему именно идёт расчёт.
+  - Выводить в SELECT неагрегированные поля вне GROUP BY.
+  - Писать условие по COUNT/AVG/SUM в WHERE вместо HAVING.
+
+interview_notes:
+  - Объясни разницу между WHERE и HAVING.
+  - Объясни, почему после GROUP BY результат меняет смысл.
+  - Объясни, что именно делает COUNT(*) в запросе с GROUP BY.
+
+quiz:
+  - prompt: "Что делает COUNT(*)"
+    options:
+      - "Считает количество строк"
+      - "Считает только уникальные строки"
+      - "Считает сумму значений"
+      - "Находит максимальное значение"
+    correct_answers: [0]
+    explanation: "COUNT(*) считает число строк в наборе."
+    points: 1
+
+  - prompt: "Когда нужен GROUP BY"
+    options:
+      - "Когда нужно посчитать агрегаты по группам"
+      - "Когда нужно отсортировать строки"
+      - "Когда нужно соединить таблицы"
+      - "Когда нужно ограничить результат"
+    correct_answers: [0]
+    explanation: "GROUP BY нужен для расчётов по группам."
+    points: 1
+
+  - prompt: "Чем HAVING отличается от WHERE"
+    options:
+      - "HAVING фильтрует группы после группировки"
+      - "HAVING выбирает таблицу"
+      - "HAVING всегда быстрее WHERE"
+      - "HAVING заменяет SELECT"
+    correct_answers: [0]
+    explanation: "WHERE работает со строками до группировки, HAVING — с группами после."
+    points: 1
+
+  - prompt: "Какая ошибка здесь типична"
+    options:
+      - "Писать COUNT(...) в WHERE"
+      - "Использовать AVG для среднего"
+      - "Добавлять ORDER BY"
+      - "Выводить поле группировки"
+    correct_answers: [0]
+    explanation: "Условия по агрегатам после GROUP BY обычно пишут в HAVING."
+    points: 1
+
+  - prompt: "Выбери верные утверждения про агрегаты"
+    options:
+      - "AVG считает среднее"
+      - "SUM считает сумму"
+      - "GROUP BY меняет уровень результата с отдельных строк на группы"
+      - "HAVING нужен для фильтрации групп"
+    correct_answers: [0, 1, 2, 3]
+    explanation: "Все четыре утверждения верны."
+    multiple: true
+    points: 2

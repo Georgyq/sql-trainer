@@ -1,0 +1,39 @@
+id: window_running_total_001
+title: Накопительная сумма зарплат
+difficulty: advanced
+topic: window_functions
+description: |
+  Выведите id, name, salary и running_total — накопительную сумму salary по id.
+
+schema_sql: |
+  CREATE TABLE employees (
+      id INTEGER,
+      name TEXT,
+      salary INTEGER
+  );
+
+seed_sql: |
+  INSERT INTO employees VALUES
+    (1, 'Анна', 120000),
+    (2, 'Иван', 90000),
+    (3, 'Олег', 110000),
+    (4, 'Мария', 100000);
+
+solution_sql: |
+  SELECT
+      id,
+      name,
+      salary,
+      SUM(salary) OVER (ORDER BY id) AS running_total
+  FROM employees
+  ORDER BY id;
+
+check:
+  ordered: true
+
+hints:
+  - Используй SUM(salary) OVER (ORDER BY id).
+  - Это не GROUP BY: строки должны сохраниться.
+
+explanation: |
+  Накопительная сумма — частая задача для аналитических отчётов.

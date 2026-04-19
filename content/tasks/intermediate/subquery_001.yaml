@@ -1,0 +1,39 @@
+id: subquery_001
+title: Сотрудники с зарплатой выше средней
+difficulty: intermediate
+topic: subquery
+description: |
+  Выведите name и salary тех сотрудников, у которых salary выше средней зарплаты по всей таблице.
+
+schema_sql: |
+  CREATE TABLE employees (
+      id INTEGER,
+      name TEXT,
+      salary INTEGER
+  );
+
+seed_sql: |
+  INSERT INTO employees VALUES
+    (1, 'Анна', 120000),
+    (2, 'Иван', 90000),
+    (3, 'Олег', 110000),
+    (4, 'Мария', 100000);
+
+solution_sql: |
+  SELECT name, salary
+  FROM employees
+  WHERE salary > (
+      SELECT AVG(salary)
+      FROM employees
+  )
+  ORDER BY name;
+
+check:
+  ordered: true
+
+hints:
+  - Вложенный SELECT должен вернуть одно число.
+  - Снаружи сравни salary с этим числом.
+
+explanation: |
+  Это классический пример подзапроса в WHERE.

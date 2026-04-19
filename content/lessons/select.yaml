@@ -1,0 +1,29 @@
+id: lesson_select
+title: SELECT и выборка столбцов
+topic: select
+body: |
+  `SELECT` — базовая команда для чтения данных из таблицы.
+
+  Общий вид:
+
+  ```sql
+  SELECT column1, column2
+  FROM table_name
+  WHERE condition
+  ORDER BY column1;
+  ```
+
+  Что важно помнить:
+
+  - лучше перечислять нужные поля явно;
+  - `ORDER BY` делает результат устойчивым и предсказуемым;
+  - `WHERE` отбирает только нужные строки.
+
+examples:
+  - title: Простой SELECT
+    sql: |
+      SELECT id, name
+      FROM employees
+      ORDER BY id;
+    explanation: |
+      Запрос возвращает только два столбца и сортирует результат по id.

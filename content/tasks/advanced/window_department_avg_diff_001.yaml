@@ -1,0 +1,41 @@
+id: window_department_avg_diff_001
+title: Отклонение зарплаты от средней по отделу
+difficulty: advanced
+topic: window_functions
+description: |
+  Выведите name, department_id, salary и diff_from_dept_avg — разницу между salary и средней salary по department_id.
+
+schema_sql: |
+  CREATE TABLE employees (
+      id INTEGER,
+      name TEXT,
+      salary INTEGER,
+      department_id INTEGER
+  );
+
+seed_sql: |
+  INSERT INTO employees VALUES
+    (1, 'Анна', 120000, 10),
+    (2, 'Иван', 90000, 20),
+    (3, 'Олег', 110000, 10),
+    (4, 'Мария', 100000, 20),
+    (5, 'Павел', 95000, 20);
+
+solution_sql: |
+  SELECT
+      name,
+      department_id,
+      salary,
+      salary - AVG(salary) OVER (PARTITION BY department_id) AS diff_from_dept_avg
+  FROM employees
+  ORDER BY department_id, name;
+
+check:
+  ordered: true
+
+hints:
+  - Среднюю зарплату по отделу можно получить оконной AVG(...).
+  - Затем просто вычти её из salary.
+
+explanation: |
+  Это хороший пример того, как оконные функции помогают сравнивать строку с группой.

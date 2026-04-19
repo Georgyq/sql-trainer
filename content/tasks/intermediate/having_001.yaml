@@ -1,0 +1,38 @@
+id: having_001
+title: Отделы, где минимум два сотрудника
+difficulty: intermediate
+topic: having
+description: |
+  Выведите department_id и количество сотрудников только для тех отделов, где два сотрудника или больше.
+
+schema_sql: |
+  CREATE TABLE employees (
+      id INTEGER,
+      name TEXT,
+      department_id INTEGER
+  );
+
+seed_sql: |
+  INSERT INTO employees VALUES
+    (1, 'Анна', 10),
+    (2, 'Иван', 20),
+    (3, 'Олег', 10),
+    (4, 'Мария', 20),
+    (5, 'Павел', 30);
+
+solution_sql: |
+  SELECT department_id, COUNT(*) AS total_employees
+  FROM employees
+  GROUP BY department_id
+  HAVING COUNT(*) >= 2
+  ORDER BY department_id;
+
+check:
+  ordered: true
+
+hints:
+  - HAVING фильтрует уже после GROUP BY.
+  - Нужна агрегатная функция COUNT(*).
+
+explanation: |
+  WHERE не умеет фильтровать по агрегатам группы, для этого нужен HAVING.

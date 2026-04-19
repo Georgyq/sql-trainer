@@ -1,0 +1,47 @@
+id: where_001
+title: Сотрудники с зарплатой выше 100000
+difficulty: beginner
+topic: where
+description: |
+  Выведите name и salary только для сотрудников, у которых salary больше 100000.
+
+schema_sql: |
+  CREATE TABLE employees (
+      id INTEGER,
+      name TEXT,
+      salary INTEGER,
+      department_id INTEGER
+  );
+
+seed_sql: |
+  INSERT INTO employees VALUES
+    (1, 'Анна', 120000, 10),
+    (2, 'Иван', 95000, 20),
+    (3, 'Олег', 110000, 10),
+    (4, 'Мария', 87000, 30);
+
+solution_sql: |
+  SELECT name, salary
+  FROM employees
+  WHERE salary > 100000
+  ORDER BY name;
+
+check:
+  ordered: true
+
+hints:
+  - Нужен WHERE.
+  - Отфильтруй строки по salary > 100000.
+  - Добавь ORDER BY name.
+
+explanation: |
+  Это упражнение на фильтрацию строк по числовому условию.
+
+test_cases:
+  - name: Пограничные значения
+    seed_sql: |
+      INSERT INTO employees VALUES
+        (1, 'Анна', 100000, 10),
+        (2, 'Иван', 100001, 20),
+        (3, 'Олег', 99000, 10),
+        (4, 'Мария', 150000, 30);

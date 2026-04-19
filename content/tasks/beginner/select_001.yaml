@@ -1,0 +1,45 @@
+id: select_001
+title: Показать всех сотрудников
+difficulty: beginner
+topic: select
+description: |
+  Выведите id, name и salary для всех сотрудников.
+
+schema_sql: |
+  CREATE TABLE employees (
+      id INTEGER,
+      name TEXT,
+      salary INTEGER,
+      department_id INTEGER
+  );
+
+seed_sql: |
+  INSERT INTO employees VALUES
+    (1, 'Анна', 120000, 10),
+    (2, 'Иван', 95000, 20),
+    (3, 'Олег', 110000, 10);
+
+solution_sql: |
+  SELECT id, name, salary
+  FROM employees
+  ORDER BY id;
+
+check:
+  ordered: true
+
+hints:
+  - Нужна команда SELECT.
+  - "Выбери только три столбца: id, name, salary."
+  - Для стабильного вывода добавь ORDER BY id.
+
+explanation: |
+  Базовая задача на SELECT. Лучше сразу привыкать не использовать SELECT * без необходимости.
+
+test_cases:
+  - name: Перемешанный порядок и больше строк
+    seed_sql: |
+      INSERT INTO employees VALUES
+        (3, 'Олег', 110000, 10),
+        (1, 'Анна', 120000, 10),
+        (4, 'Павел', 87000, 20),
+        (2, 'Иван', 95000, 20);

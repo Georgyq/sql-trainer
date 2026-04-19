@@ -1,0 +1,14 @@
+id: where
+title: WHERE — фильтрация строк
+topic: where
+body: |
+  WHERE отбирает только те строки, которые удовлетворяют условию.
+  Этот блок выполняется до группировки и до ORDER BY.
+examples:
+  - title: Фильтрация по зарплате
+    sql: |
+      SELECT name, salary
+      FROM employees
+      WHERE salary > 100000;
+    explanation: |
+      Вернутся только сотрудники с salary больше 100000.

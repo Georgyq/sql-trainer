@@ -1,0 +1,58 @@
+id: join_001
+title: Имена сотрудников и названия отделов
+difficulty: beginner
+topic: joins
+description: |
+  Выведите имя сотрудника и название его отдела для всех сотрудников.
+
+schema_sql: |
+  CREATE TABLE employees (
+      id INTEGER,
+      name TEXT,
+      department_id INTEGER
+  );
+
+  CREATE TABLE departments (
+      id INTEGER,
+      title TEXT
+  );
+
+seed_sql: |
+  INSERT INTO employees VALUES
+    (1, 'Анна', 10),
+    (2, 'Иван', 20),
+    (3, 'Олег', 10);
+
+  INSERT INTO departments VALUES
+    (10, 'Аналитика'),
+    (20, 'Разработка');
+
+solution_sql: |
+  SELECT e.name, d.title
+  FROM employees e
+  JOIN departments d ON e.department_id = d.id
+  ORDER BY e.name;
+
+check:
+  ordered: true
+
+hints:
+  - Нужен JOIN между employees и departments.
+  - "Условие соединения: e.department_id = d.id."
+  - Для устойчивого результата добавь ORDER BY e.name.
+
+explanation: |
+  Это базовая задача на INNER JOIN. Она тренирует соединение таблиц по внешнему ключу.
+
+test_cases:
+  - name: Другие названия отделов и больше сотрудников
+    seed_sql: |
+      INSERT INTO employees VALUES
+        (10, 'Мария', 30),
+        (11, 'Иван', 20),
+        (12, 'Анна', 20),
+        (13, 'Олег', 30);
+
+      INSERT INTO departments VALUES
+        (20, 'Backend'),
+        (30, 'Analytics');

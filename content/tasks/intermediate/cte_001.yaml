@@ -1,0 +1,42 @@
+id: cte_001
+title: Средняя зарплата по отделам через CTE
+difficulty: intermediate
+topic: cte
+description: |
+  С помощью CTE посчитайте среднюю зарплату по каждому department_id и выведите department_id, avg_salary.
+
+schema_sql: |
+  CREATE TABLE employees (
+      id INTEGER,
+      name TEXT,
+      salary INTEGER,
+      department_id INTEGER
+  );
+
+seed_sql: |
+  INSERT INTO employees VALUES
+    (1, 'Анна', 120000, 10),
+    (2, 'Иван', 90000, 20),
+    (3, 'Олег', 110000, 10),
+    (4, 'Мария', 100000, 20),
+    (5, 'Павел', 70000, 20);
+
+solution_sql: |
+  WITH dept_stats AS (
+      SELECT department_id, AVG(salary) AS avg_salary
+      FROM employees
+      GROUP BY department_id
+  )
+  SELECT department_id, avg_salary
+  FROM dept_stats
+  ORDER BY department_id;
+
+check:
+  ordered: true
+
+hints:
+  - Начни с WITH dept_stats AS (...).
+  - Внутри CTE нужна группировка.
+
+explanation: |
+  CTE помогает разбивать запрос на логические этапы.

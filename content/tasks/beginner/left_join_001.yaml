@@ -1,0 +1,47 @@
+id: left_join_001
+title: Все отделы и число сотрудников
+difficulty: beginner
+topic: joins
+description: |
+  Для каждого отдела выведите его title и число сотрудников в нём. Покажите даже те отделы, где сотрудников нет.
+
+schema_sql: |
+  CREATE TABLE employees (
+      id INTEGER,
+      name TEXT,
+      department_id INTEGER
+  );
+
+  CREATE TABLE departments (
+      id INTEGER,
+      title TEXT
+  );
+
+seed_sql: |
+  INSERT INTO employees VALUES
+    (1, 'Анна', 10),
+    (2, 'Иван', 20),
+    (3, 'Олег', 10);
+
+  INSERT INTO departments VALUES
+    (10, 'Аналитика'),
+    (20, 'Разработка'),
+    (30, 'HR');
+
+solution_sql: |
+  SELECT d.title, COUNT(e.id) AS total_employees
+  FROM departments d
+  LEFT JOIN employees e ON e.department_id = d.id
+  GROUP BY d.title
+  ORDER BY d.title;
+
+check:
+  ordered: true
+
+hints:
+  - Используй LEFT JOIN.
+  - Считать лучше COUNT(e.id), а не COUNT(*).
+  - Сгруппируй по названию отдела.
+
+explanation: |
+  LEFT JOIN нужен, когда важно сохранить строки из левой таблицы даже без совпадений справа.

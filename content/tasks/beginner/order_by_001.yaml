@@ -1,0 +1,35 @@
+id: order_by_001
+title: Отсортировать сотрудников по зарплате
+difficulty: beginner
+topic: order_by
+description: |
+  Выведите name и salary всех сотрудников, отсортировав их по salary по убыванию.
+
+schema_sql: |
+  CREATE TABLE employees (
+      id INTEGER,
+      name TEXT,
+      salary INTEGER
+  );
+
+seed_sql: |
+  INSERT INTO employees VALUES
+    (1, 'Анна', 120000),
+    (2, 'Иван', 95000),
+    (3, 'Олег', 110000),
+    (4, 'Мария', 87000);
+
+solution_sql: |
+  SELECT name, salary
+  FROM employees
+  ORDER BY salary DESC, name ASC;
+
+check:
+  ordered: true
+
+hints:
+  - Нужен ORDER BY salary DESC.
+  - Для стабильности добавь вторую сортировку по name.
+
+explanation: |
+  Задача показывает, почему лучше задавать порядок полностью, а не частично.
